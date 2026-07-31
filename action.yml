@@ -76,7 +76,7 @@ inputs:
 
 outputs:
   release_notes:
-    description: "Generated release notes in Markdown."
+    description: "Generated release notes in Markdown, prefixed with a Release Notes Scribe attribution link."
   release_url:
     description: "URL of the created GitHub release."
   previous_tag:

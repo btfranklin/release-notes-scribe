@@ -7,12 +7,14 @@ import { parse } from "yaml";
 
 import { runAction, type ActionDependencies } from "../src/index";
 import {
+  addReleaseNotesAttribution,
   buildCommitData,
   buildPrompt,
   extractResponseText,
   getCommitShas,
   getTagFromRef,
   REDACTION_PLACEHOLDER,
+  RELEASE_NOTES_ATTRIBUTION,
   redactPossibleSecrets,
   resolvePreviousTag,
 } from "../src/lib";
@@ -331,6 +333,12 @@ describe.sequential("release notes helpers", () => {
     ).toBe("hi");
   });
 
+  it("prepends the Release Notes Scribe attribution", () => {
+    expect(addReleaseNotesAttribution("## What's Changed\n\n- A feature")).toBe(
+      `${RELEASE_NOTES_ATTRIBUTION}\n\n## What's Changed\n\n- A feature`
+    );
+  });
+
   it("redacts high-confidence secrets while preserving normal text", () => {
     const openAiKey = ["sk", "proj", "abcdefghijklmnopqrstuvwxyz123456"].join("-");
     const bearerToken = "abcdefghijklmnopqrstuvwxyz123456";
@@ -394,7 +402,13 @@ describe.sequential("action orchestration", () => {
       expect(github.calls.getReleaseByTag).toHaveLength(1);
       expect(github.calls.createRelease).toHaveLength(1);
       expect(github.calls.updateRelease).toHaveLength(0);
-      expect(coreMock.outputs.release_notes).toContain("Generated notes");
+      const expectedNotes =
+        `${RELEASE_NOTES_ATTRIBUTION}\n\n` +
+        "## What's Changed\n\n- Generated notes";
+      expect(coreMock.outputs.release_notes).toBe(expectedNotes);
+      expect(github.calls.createRelease[0]).toMatchObject({
+        body: expectedNotes,
+      });
       expect(coreMock.outputs.release_url).toBe(
         "https://github.com/acme/widgets/releases/tag/v1.1.0"
       );
@@ -419,7 +433,10 @@ describe.sequential("action orchestration", () => {
       expect(github.calls.getReleaseByTag).toHaveLength(0);
       expect(github.calls.createRelease).toHaveLength(0);
       expect(github.calls.updateRelease).toHaveLength(0);
-      expect(coreMock.outputs.release_notes).toContain("Generated notes");
+      expect(coreMock.outputs.release_notes).toBe(
+        `${RELEASE_NOTES_ATTRIBUTION}\n\n` +
+          "## What's Changed\n\n- Generated notes"
+      );
       expect(coreMock.outputs.release_url).toBe("");
       expect(coreMock.outputs.previous_tag).toBe("v1.0.0");
       expect(coreMock.outputs.commit_count).toBe("1");

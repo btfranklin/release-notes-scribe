@@ -4,6 +4,7 @@ import * as core from "@actions/core";
 import { context, getOctokit } from "@actions/github";
 import OpenAI from "openai";
 import {
+  addReleaseNotesAttribution,
   buildCommitData,
   buildPrompt,
   DEFAULT_SOURCE_EXTENSIONS,
@@ -561,6 +562,7 @@ export async function runAction(dependencies: ActionDependencies): Promise<void>
     );
   }
 
+  releaseNotes = addReleaseNotesAttribution(releaseNotes);
   const releaseName = releaseNameOverride || tag;
 
   if (!createRelease) {

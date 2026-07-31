@@ -21,9 +21,10 @@ Release Notes Scribe has three runtime responsibilities:
 8. If the prompt exceeds `max_stage_chars`, commits are summarized in batches
    before a final release-note prompt is built.
 9. The OpenAI client calls the Responses API for the final release notes.
-10. If `create_release` is enabled, `@actions/github` creates the release or
+10. A linked Release Notes Scribe attribution is prepended deterministically.
+11. If `create_release` is enabled, `@actions/github` creates the release or
    updates an existing release according to `existing_release_behavior`.
-11. Action outputs, including diagnostics, are set.
+12. Action outputs, including diagnostics, are set.
 
 ## Module Boundaries
 
@@ -54,6 +55,9 @@ action inputs, secrets, OpenAI, or GitHub API side effects.
   releases unless `existing_release_behavior` is set to `update_any`.
 - `create_release: false` still generates `release_notes` but skips GitHub
   release lookup, create, and update calls.
+- Generated Markdown always starts with a linked Release Notes Scribe
+  attribution, including the `release_notes` output when release creation is
+  disabled.
 - `redact_secrets` defaults to `true`; redaction logs a summary count without
   exposing matched values, paths, or commit SHAs.
 - Diagnostic outputs report the resolved previous tag, included commit count,

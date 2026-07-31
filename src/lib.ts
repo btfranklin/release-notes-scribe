@@ -3,6 +3,8 @@ import { execFileSync } from "node:child_process";
 const MAX_LINE_LENGTH = 300;
 const SEMANTIC_RELEASE_TAG = /^v\d+\.\d+\.\d+(?:[+-][0-9A-Za-z.-]+)?$/;
 export const REDACTION_PLACEHOLDER = "[REDACTED POSSIBLE SECRET]";
+export const RELEASE_NOTES_ATTRIBUTION =
+  "Release notes created using [Release Notes Scribe](https://github.com/marketplace/actions/release-notes-scribe)";
 
 export const DEFAULT_SOURCE_EXTENSIONS = new Set([
   ".ts",
@@ -555,6 +557,10 @@ export function buildPrompt(
   }
 
   return prompt;
+}
+
+export function addReleaseNotesAttribution(releaseNotes: string): string {
+  return `${RELEASE_NOTES_ATTRIBUTION}\n\n${releaseNotes.trim()}`;
 }
 
 export function extractResponseText(response: any): string {

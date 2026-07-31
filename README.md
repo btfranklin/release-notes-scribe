@@ -11,6 +11,7 @@ Generate draft GitHub release notes using the OpenAI Responses API, based on the
 - Finds the previous tag and gathers commits in the range.
 - Builds a structured prompt with commit messages + diff lines.
 - Calls the OpenAI Responses API (model configurable, default `gpt-5.6-terra`).
+- Prepends a linked Release Notes Scribe attribution to the generated Markdown.
 - Creates a **draft** GitHub Release with the generated notes.
 
 ## Example workflow
@@ -64,7 +65,7 @@ jobs:
 
 ## Outputs
 
-- `release_notes`: Generated release notes in Markdown.
+- `release_notes`: Generated release notes in Markdown, prefixed with a Release Notes Scribe attribution link.
 - `release_url`: URL of the created GitHub release.
 - `previous_tag`: Resolved previous tag, or an empty string when comparing against the empty tree.
 - `commit_count`: Number of commits included after max_commits truncation.
