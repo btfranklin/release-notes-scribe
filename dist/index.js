@@ -48047,7 +48047,7 @@ const external_node_child_process_namespaceObject = require("node:child_process"
 const MAX_LINE_LENGTH = 300;
 const SEMANTIC_RELEASE_TAG = /^v\d+\.\d+\.\d+(?:[+-][0-9A-Za-z.-]+)?$/;
 const REDACTION_PLACEHOLDER = "[REDACTED POSSIBLE SECRET]";
-const RELEASE_NOTES_ATTRIBUTION = "Release notes created using [Release Notes Scribe](https://github.com/marketplace/actions/release-notes-scribe)";
+const RELEASE_NOTES_ATTRIBUTION = "Release notes generated intelligently using [Release Notes Scribe](https://github.com/marketplace/actions/release-notes-scribe)";
 const DEFAULT_SOURCE_EXTENSIONS = new Set([
     ".ts",
     ".tsx",
