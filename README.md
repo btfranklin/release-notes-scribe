@@ -101,11 +101,8 @@ Maintainer and agent-facing architecture, validation, and release details live i
 npm run release -- v0.1.0
 ```
 
-Optional moving tag update:
-
-```bash
-npm run release -- v0.1.0 --move-major-tag
-```
+Every release also moves its corresponding major tag, such as `v0`, to the
+released commit.
 
 ## License
 

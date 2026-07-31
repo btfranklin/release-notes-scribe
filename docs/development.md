@@ -61,16 +61,12 @@ Use the release script for normal releases:
 npm run release -- v0.1.0
 ```
 
-Add `--move-major-tag` when updating the moving major tag:
-
-```bash
-npm run release -- v0.1.0 --move-major-tag
-```
-
 The release script requires a clean working tree, validates semantic tag shape,
 updates `package.json` when needed, runs tests unless `--skip-tests` is passed,
 rebuilds `dist/`, commits release artifacts when they changed, tags the release,
-and pushes the branch and tag.
+pushes the branch and semantic tag, and force-updates the corresponding moving
+major tag. Moving the major tag is an invariant of every release, not an
+optional step.
 
 The repository release workflow is self-hosted:
 

@@ -16,12 +16,16 @@ function die(message) {
 
 const args = process.argv.slice(2);
 if (!args.length) {
-  die("Usage: node scripts/release.mjs <tag> [--move-major-tag] [--skip-tests]");
+  die("Usage: node scripts/release.mjs <tag> [--skip-tests]");
 }
 
 const tag = args[0];
-const moveMajorTag = args.includes("--move-major-tag");
 const skipTests = args.includes("--skip-tests");
+const unknownArgs = args.slice(1).filter((arg) => arg !== "--skip-tests");
+
+if (unknownArgs.length) {
+  die(`Unknown release option(s): ${unknownArgs.join(", ")}`);
+}
 
 if (!/^v\d+\.\d+\.\d+([+-][0-9A-Za-z.-]+)?$/.test(tag)) {
   die("Tag must match vMAJOR.MINOR.PATCH (e.g., v0.1.0). Prerelease/build ok.");
@@ -74,12 +78,10 @@ run("git", ["tag", "-a", tag, "-m", tag]);
 run("git", ["push", "origin", "HEAD"]);
 run("git", ["push", "origin", tag]);
 
-if (moveMajorTag) {
-  const majorMatch = /^v(\d+)\./.exec(tag);
-  if (!majorMatch) {
-    die("Unable to derive major tag from version.");
-  }
-  const majorTag = `v${majorMatch[1]}`;
-  run("git", ["tag", "-f", majorTag]);
-  run("git", ["push", "-f", "origin", majorTag]);
+const majorMatch = /^v(\d+)\./.exec(tag);
+if (!majorMatch) {
+  die("Unable to derive major tag from version.");
 }
+const majorTag = `v${majorMatch[1]}`;
+run("git", ["tag", "-f", majorTag]);
+run("git", ["push", "-f", "origin", majorTag]);
