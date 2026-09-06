@@ -48611,9 +48611,10 @@ function buildFinalPrompt(currentTag, previousTag, summaries, githubNotes) {
     }
     return prompt;
 }
-async function generateResponseText(client, model, input, instructions, label) {
+async function generateResponseText(client, model, reasoningEffort, input, instructions, label) {
     const response = await client.responses.create({
         model,
+        reasoning: { effort: reasoningEffort },
         input,
         instructions,
     });
@@ -48676,7 +48677,9 @@ async function runAction(dependencies) {
     const actionContext = dependencies.context;
     const apiKey = actionCore.getInput("openai_api_key", { required: true });
     const baseUrl = actionCore.getInput("openai_base_url") || undefined;
-    const model = actionCore.getInput("model") || "gpt-5.6-terra";
+    const model = actionCore.getInput("model") || "gpt-6-astra";
+    const reasoningEffort = (actionCore.getInput("reasoning_effort") ||
+        "low");
     const githubToken = actionCore.getInput("github_token") || dependencies.env.GITHUB_TOKEN;
     const inputTag = actionCore.getInput("tag");
     const previousTagInput = actionCore.getInput("previous_tag");
@@ -48761,7 +48764,7 @@ async function runAction(dependencies) {
     let promptCharCount = fullPrompt.length;
     let usedBatching = false;
     if (fullPrompt.length <= maxStageChars) {
-        releaseNotes = await generateResponseText(client, model, fullPrompt, finalInstructions, "final");
+        releaseNotes = await generateResponseText(client, model, reasoningEffort, fullPrompt, finalInstructions, "final");
     }
     else {
         usedBatching = true;
@@ -48772,12 +48775,12 @@ async function runAction(dependencies) {
             `Summarizing in ${chunks.length} batches.`);
         for (let index = 0; index < chunks.length; index += 1) {
             const chunkPrompt = buildSummaryPrompt(tag, previousTag, chunks[index]);
-            const summary = await generateResponseText(client, model, chunkPrompt, stageInstructions, `stage-${index + 1}`);
+            const summary = await generateResponseText(client, model, reasoningEffort, chunkPrompt, stageInstructions, `stage-${index + 1}`);
             summaries.push(summary);
         }
         const finalPrompt = buildFinalPrompt(tag, previousTag, summaries, promptGithubNotes);
         promptCharCount = finalPrompt.length;
-        releaseNotes = await generateResponseText(client, model, finalPrompt, finalInstructions, "final");
+        releaseNotes = await generateResponseText(client, model, reasoningEffort, finalPrompt, finalInstructions, "final");
     }
     releaseNotes = addReleaseNotesAttribution(releaseNotes);
     const releaseName = releaseNameOverride || tag;

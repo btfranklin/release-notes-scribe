@@ -70,6 +70,7 @@ type OpenAIClientLike = {
   responses: {
     create: (args: {
       model: string;
+      reasoning: { effort: NonNullable<OpenAI.ReasoningEffort> };
       input: string;
       instructions: string;
     }) => Promise<unknown>;
@@ -290,12 +291,14 @@ function buildFinalPrompt(
 async function generateResponseText(
   client: OpenAIClientLike,
   model: string,
+  reasoningEffort: NonNullable<OpenAI.ReasoningEffort>,
   input: string,
   instructions: string,
   label: string
 ): Promise<string> {
   const response = await client.responses.create({
     model,
+    reasoning: { effort: reasoningEffort },
     input,
     instructions,
   });
@@ -383,7 +386,9 @@ export async function runAction(dependencies: ActionDependencies): Promise<void>
   const actionContext = dependencies.context;
   const apiKey = actionCore.getInput("openai_api_key", { required: true });
   const baseUrl = actionCore.getInput("openai_base_url") || undefined;
-  const model = actionCore.getInput("model") || "gpt-5.6-terra";
+  const model = actionCore.getInput("model") || "gpt-6-astra";
+  const reasoningEffort = (actionCore.getInput("reasoning_effort") ||
+    "low") as NonNullable<OpenAI.ReasoningEffort>;
   const githubToken =
     actionCore.getInput("github_token") || dependencies.env.GITHUB_TOKEN;
   const inputTag = actionCore.getInput("tag");
@@ -519,6 +524,7 @@ export async function runAction(dependencies: ActionDependencies): Promise<void>
     releaseNotes = await generateResponseText(
       client,
       model,
+      reasoningEffort,
       fullPrompt,
       finalInstructions,
       "final"
@@ -539,6 +545,7 @@ export async function runAction(dependencies: ActionDependencies): Promise<void>
       const summary = await generateResponseText(
         client,
         model,
+        reasoningEffort,
         chunkPrompt,
         stageInstructions,
         `stage-${index + 1}`
@@ -556,6 +563,7 @@ export async function runAction(dependencies: ActionDependencies): Promise<void>
     releaseNotes = await generateResponseText(
       client,
       model,
+      reasoningEffort,
       finalPrompt,
       finalInstructions,
       "final"

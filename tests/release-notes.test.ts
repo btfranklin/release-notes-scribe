@@ -372,7 +372,7 @@ describe.sequential("release notes helpers", () => {
 });
 
 describe.sequential("action orchestration", () => {
-  it("resolves the default model from the action contract", async () =>
+  it("resolves the default model settings from the action contract", async () =>
     withRepo(async (repo) => {
       commitFile(repo, "file.ts", "export const one = 1;", "feat: first", 1);
       createTag(repo, "v1.0.0", 1);
@@ -385,6 +385,24 @@ describe.sequential("action orchestration", () => {
 
       expect(openAI.calls[0]).toMatchObject({
         model: actionDefault("model"),
+        reasoning: { effort: actionDefault("reasoning_effort") },
+      });
+    }));
+
+  it("passes a custom reasoning effort to the model provider", async () =>
+    withRepo(async (repo) => {
+      commitFile(repo, "file.ts", "export const one = 1;", "feat: first", 1);
+      createTag(repo, "v1.0.0", 1);
+      commitFile(repo, "file.ts", "export const two = 2;", "feat: second", 2);
+      createTag(repo, "v1.1.0", 2);
+
+      const { openAI } = await runMockedAction(repo, {
+        create_release: "false",
+        reasoning_effort: "high",
+      });
+
+      expect(openAI.calls[0]).toMatchObject({
+        reasoning: { effort: "high" },
       });
     }));
 

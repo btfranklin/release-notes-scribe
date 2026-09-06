@@ -135,6 +135,7 @@ describe("documentation governance", () => {
   it("keeps generated README defaults aligned with action metadata", () => {
     const defaults = [
       "model",
+      "reasoning_effort",
       "include_github_generated_notes",
       "max_diff_lines",
       "max_commits",
