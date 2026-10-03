@@ -16,11 +16,11 @@ inputs:
   model:
     description: "Model name (must support OpenAI Responses API)."
     required: false
-    default: "gpt-6-astra"
+    default: "gpt-6.1-sol"
   reasoning_effort:
     description: "Reasoning effort passed to the model provider."
     required: false
-    default: "low"
+    default: "medium"
   github_token:
     description: "GitHub token with contents:write permissions. Defaults to GITHUB_TOKEN env var."
     required: false

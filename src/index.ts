@@ -386,9 +386,9 @@ export async function runAction(dependencies: ActionDependencies): Promise<void>
   const actionContext = dependencies.context;
   const apiKey = actionCore.getInput("openai_api_key", { required: true });
   const baseUrl = actionCore.getInput("openai_base_url") || undefined;
-  const model = actionCore.getInput("model") || "gpt-6-astra";
+  const model = actionCore.getInput("model") || "gpt-6.1-sol";
   const reasoningEffort = (actionCore.getInput("reasoning_effort") ||
-    "low") as NonNullable<OpenAI.ReasoningEffort>;
+    "medium") as NonNullable<OpenAI.ReasoningEffort>;
   const githubToken =
     actionCore.getInput("github_token") || dependencies.env.GITHUB_TOKEN;
   const inputTag = actionCore.getInput("tag");
