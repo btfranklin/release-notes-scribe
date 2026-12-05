@@ -48677,7 +48677,7 @@ async function runAction(dependencies) {
     const actionContext = dependencies.context;
     const apiKey = actionCore.getInput("openai_api_key", { required: true });
     const baseUrl = actionCore.getInput("openai_base_url") || undefined;
-    const model = actionCore.getInput("model") || "gpt-6.1-sol";
+    const model = actionCore.getInput("model") || "gpt-6.2-sol";
     const reasoningEffort = (actionCore.getInput("reasoning_effort") ||
         "medium");
     const githubToken = actionCore.getInput("github_token") || dependencies.env.GITHUB_TOKEN;
